@@ -43,7 +43,7 @@ cd packages/<name>-plugin && uv run --no-project --with . --with pytest python -
 oap conformance test --pkg packages/wallet-your-wallet
 ```
 
-5. Money is always `{ amountAtomic: string, decimals: number, currency: string }` — never a float. Asset decimals must be ≤ 24.
+5. Money is always `{ amountAtomic: string, decimals: number, currency: string }` — never a float. Asset decimals must be ≤ 30 (EVM 18, NEAR yocto 24, Nano raw 30).
 6. Add a CHANGELOG entry and surface the wallet in the demo-web Matrix tab.
 
 ## Add a protocol adapter

@@ -165,8 +165,10 @@ export function runWalletConformance(
           expect(typeof a.symbol).toBe("string");
           expect(typeof a.decimals).toBe("number");
           expect(a.decimals).toBeGreaterThanOrEqual(0);
-          // 24 = NEAR yocto (1e24); covers all known chains (EVM 18, NEAR 24).
-          expect(a.decimals).toBeLessThanOrEqual(24);
+          // 30 = Nano raw (1e30); covers all known chains (EVM 18, NEAR 24,
+          // Nano 30). Atomic units stay integers — the bound is on how many
+          // decimal places a chain's smallest unit has, not on precision.
+          expect(a.decimals).toBeLessThanOrEqual(30);
         }
       });
 
