@@ -369,3 +369,107 @@ describe("X402ProtocolAdapter — integrates with ProtocolRouter", () => {
     expect(r.request.amount.currency).toBe("USDC");
   });
 });
+
+// ----------------------------------------------------------------------------
+//  Nano — the exact scheme on a non-EVM network
+// ----------------------------------------------------------------------------
+
+describe("X402ProtocolAdapter — nano:mainnet (exact scheme, no token contract)", () => {
+  // Shape advertised by a live Nano exact-scheme facilitator: the asset is the
+  // bare symbol (Nano has no token contracts) and the amount is in raw.
+  const nanoAccept: X402AcceptEntry = {
+    scheme: "exact",
+    network: "nano:mainnet",
+    maxAmountRequired: "1000000000000000000000000000", // 0.001 XNO in raw
+    resource: "https://api.example.com/data",
+    payTo: "nano_1111111111111111111111111111111111111111111111111111hifc8npp",
+    maxTimeoutSeconds: 60,
+    asset: "XNO",
+  };
+
+  it("resolves XNO at 30 decimals instead of defaulting to USDC/6", async () => {
+    const adapter = new X402ProtocolAdapter();
+    const req = await adapter.parsePaymentRequired({
+      statusCode: 402,
+      body: baseBody([nanoAccept]),
+    });
+    expect(req.amount.currency).toBe("XNO");
+    expect(req.amount.decimals).toBe(30);
+    expect(req.asset.symbol).toBe("XNO");
+    expect(req.asset.decimals).toBe(30);
+  });
+
+  it("carries the raw amount through verbatim", async () => {
+    const adapter = new X402ProtocolAdapter();
+    const req = await adapter.parsePaymentRequired({
+      statusCode: 402,
+      body: baseBody([nanoAccept]),
+    });
+    // 28 significant digits — a float would have lost the tail.
+    expect(req.amount.amountAtomic).toBe(nanoAccept.maxAmountRequired);
+    expect(BigInt(req.amount.amountAtomic)).toBe(
+      BigInt("1000000000000000000000000000")
+    );
+  });
+
+  it("keeps nano:mainnet as the CAIP-2 chain", async () => {
+    const adapter = new X402ProtocolAdapter();
+    const req = await adapter.parsePaymentRequired({
+      statusCode: 402,
+      body: baseBody([nanoAccept]),
+    });
+    expect(req.asset.chain).toBe("nano:mainnet");
+    expect(req.recipient).toBe(nanoAccept.payTo);
+  });
+
+  it("round-trips the network into X-PAYMENT via asset.chain alone", async () => {
+    const adapter = new X402ProtocolAdapter();
+    const req = await adapter.parsePaymentRequired({
+      statusCode: 402,
+      body: baseBody([nanoAccept]),
+    });
+    const signed: SignedAuthorization = {
+      request: req,
+      signer: "nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3",
+      signature: "AB".repeat(64),
+    };
+    const envelope = await adapter.buildRetry(signed);
+    const payload = decodePaymentHeader(
+      envelope.headers[X_PAYMENT_HEADER] as string
+    );
+    expect(payload.network).toBe("nano:mainnet");
+    expect(payload.scheme).toBe("exact");
+    expect(payload.payload.authorization.value).toBe(
+      nanoAccept.maxAmountRequired
+    );
+  });
+
+  it("prefers the network a wallet connector puts in signed.extra", async () => {
+    const adapter = new X402ProtocolAdapter();
+    const req = await adapter.parsePaymentRequired({
+      statusCode: 402,
+      body: baseBody([nanoAccept]),
+    });
+    const envelope = await adapter.buildRetry({
+      request: req,
+      signer: "nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3",
+      signature: "AB".repeat(64),
+      extra: { scheme: "exact", network: "nano:beta" },
+    });
+    const payload = decodePaymentHeader(
+      envelope.headers[X_PAYMENT_HEADER] as string
+    );
+    expect(payload.network).toBe("nano:beta");
+  });
+
+  it("selects the Nano entry when it is the only supported pair", async () => {
+    const adapter = new X402ProtocolAdapter({
+      preferredNetworks: ["nano:mainnet"],
+    });
+    const req = await adapter.parsePaymentRequired({
+      statusCode: 402,
+      body: baseBody([baseAccept, nanoAccept]),
+    });
+    expect(req.asset.symbol).toBe("XNO");
+  });
+});

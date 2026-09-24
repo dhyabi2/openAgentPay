@@ -315,7 +315,10 @@ export function decodePaymentHeader(headerValue: string): X402PaymentPayload {
 }
 
 // ============================================================================
-//  Asset registry — maps known ERC-20 contracts to symbol/decimals
+//  Asset registry — maps a known `asset` field to symbol/decimals
+//
+//  Keyed by `accept.asset.toLowerCase()`: an ERC-20 contract address on chains
+//  that have one, or the bare asset symbol on chains that do not.
 // ============================================================================
 
 export const DEFAULT_ASSET_REGISTRY: Readonly<
@@ -328,6 +331,9 @@ export const DEFAULT_ASSET_REGISTRY: Readonly<
   "0x1c7d4b196cb0c7b01d743fbc6116a902379c7238": { symbol: "USDC", decimals: 6 }, // Sepolia
   // OpenAgentPay MockUSDC on HashKey Chain Testnet
   "0x0685c487df4cc0723aa828c299686798294e9803": { symbol: "USDC", decimals: 6 },
+  // Nano — no token contract; the `asset` field carries the symbol.
+  // 1 XNO = 10^30 raw, and raw is what `maxAmountRequired` counts.
+  "xno": { symbol: "XNO", decimals: 30 },
 });
 
 // ============================================================================
@@ -357,7 +363,14 @@ function generateNonce(): string {
   );
 }
 
-/** Network name → CAIP-2 (eip155:84532, etc.). Best-effort; returns undefined on miss. */
+/**
+ * Network name → CAIP-2 (eip155:84532, etc.). Best-effort; returns undefined
+ * on miss.
+ *
+ * Non-EVM networks that x402 already names in CAIP-2 form — Nano advertises
+ * `nano:mainnet` — map to themselves, so `asset.chain` survives into
+ * `buildRetry` instead of being dropped by the EVM-only lookup.
+ */
 function caip2(network: string): string | undefined {
   const map: Record<string, string> = {
     "base": "eip155:8453",
@@ -370,6 +383,10 @@ function caip2(network: string): string | undefined {
     "arbitrum": "eip155:42161",
     "hashkey-chain": "eip155:177",
     "hashkey-chain-testnet": "eip155:133",
+    // Non-EVM — already CAIP-2 shaped, kept verbatim.
+    "nano:mainnet": "nano:mainnet",
+    "nano:beta": "nano:beta",
+    "nano:test": "nano:test",
   };
   return map[network];
 }
