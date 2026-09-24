@@ -147,6 +147,9 @@ importers:
       '@openagentpay/wallet-movement':
         specifier: workspace:*
         version: link:../../packages/wallet-movement
+      '@openagentpay/wallet-nano':
+        specifier: workspace:*
+        version: link:../../packages/wallet-nano
       '@openagentpay/wallet-near':
         specifier: workspace:*
         version: link:../../packages/wallet-near
@@ -2103,6 +2106,28 @@ importers:
       '@scure/base':
         specifier: ^1.2.0
         version: 1.2.6
+    devDependencies:
+      '@openagentpay/conformance':
+        specifier: workspace:*
+        version: link:../conformance
+      typescript:
+        specifier: ^5.5.0
+        version: 5.9.3
+      vitest:
+        specifier: ^2.1.0
+        version: 2.1.9(@types/node@22.19.19)
+
+  packages/wallet-nano:
+    dependencies:
+      '@noble/curves':
+        specifier: ^1.9.0
+        version: 1.9.1
+      '@noble/hashes':
+        specifier: ^1.8.0
+        version: 1.8.0
+      '@openagentpay/core':
+        specifier: workspace:*
+        version: link:../core
     devDependencies:
       '@openagentpay/conformance':
         specifier: workspace:*

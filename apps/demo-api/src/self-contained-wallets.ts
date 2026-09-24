@@ -85,6 +85,11 @@ import {
   MemoryInstrumentStore as AlgorandStore,
 } from "@openagentpay/wallet-algorand";
 import {
+  NanoConnector,
+  RealNanoSigner,
+  MemoryInstrumentStore as NanoStore,
+} from "@openagentpay/wallet-nano";
+import {
   CardanoConnector,
   RealCardanoSigner,
   MemoryInstrumentStore as CardanoStore,
@@ -539,6 +544,29 @@ export function buildSelfContainedBundles(): ConnectorBundle[] {
         addressExplorer: (a) =>
           `https://testnet.explorer.perawallet.app/address/${a}`,
         txExplorer: (h) => `https://testnet.explorer.perawallet.app/tx/${h}`,
+      })
+    );
+  }
+
+  // --- Nano (ed25519-blake2b, feeless x402 exact scheme, native XNO) ---
+  {
+    const signer = new RealNanoSigner();
+    const connector = new NanoConnector({
+      signer,
+      instrumentStore: new NanoStore(),
+      network: "mainnet",
+    });
+    bundles.push(
+      bundleOf({
+        connector,
+        agentAddress: signer.address,
+        chainName: "Nano",
+        chainId: 0,
+        tokenLabel: "XNO (native, feeless)",
+        tokenAddress: "XNO",
+        tokenDecimals: 30, // 1 XNO = 10^30 raw
+        addressExplorer: (a) => `https://nanolooker.com/account/${a}`,
+        txExplorer: (h) => `https://nanolooker.com/block/${h}`,
       })
     );
   }

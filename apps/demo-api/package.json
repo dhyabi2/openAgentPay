@@ -33,6 +33,7 @@
     "@openagentpay/wallet-zerodev": "workspace:*",
     "@openagentpay/wallet-near": "workspace:*",
     "@openagentpay/wallet-algorand": "workspace:*",
+    "@openagentpay/wallet-nano": "workspace:*",
     "@openagentpay/wallet-cardano": "workspace:*",
     "@openagentpay/wallet-ton": "workspace:*",
     "@openagentpay/wallet-polkadot": "workspace:*",

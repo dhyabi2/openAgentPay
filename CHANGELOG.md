@@ -8,6 +8,52 @@ working snapshot.
 
 ---
 
+## [Unreleased]
+
+### Added — `wallet-nano` (Nano / XNO — feeless x402 `exact` rail, 61 → 62 wallets)
+
+Nano was the one major agent-payment rail missing from the matrix, and the
+cheapest to settle on: feeless, sub-second, self-custodied, no gas floor. A
+public facilitator already advertises `scheme: exact` / `network: nano:mainnet`
+for XNO, so this is a new (scheme, network) pair the existing
+`protocol-x402` adapter can drive.
+
+- **ed25519-blake2b** — Nano signs with Blake2b-512 in place of SHA-512 inside
+  EdDSA, so stock `ed25519` signatures are rejected by Nano nodes. The curve is
+  re-instantiated with the one hash swapped; the same parameters instantiated
+  with SHA-512 are asserted to reproduce @noble/curves' audited `ed25519`
+  byte-for-byte, and Nano mainnet's genesis block hash and signature are pinned
+  as vectors.
+- **Money in raw.** 1 XNO = 10^30 raw, so `Money.decimals` is 30 and
+  `amountAtomic` is the chain's integer verbatim — no rescaling anywhere.
+  Decimal XNO is parsed digit-by-digit; sub-raw precision is rejected, not
+  rounded. `signAuthorization` refuses an amount that is not denominated in raw.
+- **L5 settlement** — `createNanoRpcSubmit` builds a real send state block from
+  the account's frontier and confirmed balance, signs its hash, generates work
+  and `process`es it. Offline, the connector signs a canonical transfer
+  descriptor instead, so conformance needs no node.
+- 95 tests (25 conformance + 36 connector/settlement + 34 crypto), green
+  offline and under `OPENAGENTPAY_LIVE_TESTS=true`.
+
+### Changed — `protocol-x402`
+
+- `caip2()` now maps Nano's already-CAIP-2-shaped network ids
+  (`nano:mainnet`, `nano:beta`, `nano:test`) to themselves. The EVM-only lookup
+  returned `undefined` for them, which dropped `asset.chain` and left
+  `buildRetry` unable to name the network.
+- `DEFAULT_ASSET_REGISTRY` resolves the bare `XNO` asset at 30 decimals.
+  Without it a Nano 402 fell through to the `USDC` / 6-decimal default and was
+  labelled as the wrong asset in the wrong unit.
+
+### Changed — `conformance`
+
+- The wallet suite's asset-decimals ceiling moves from 24 to 30. It was
+  documented as "covers all known chains (EVM 18, NEAR 24)"; Nano raw is 10^30.
+  The bound is on how many decimal places a chain's smallest unit has — atomic
+  amounts remain integers. Relaxing it changes no existing package.
+
+---
+
 ## [0.19.0] · 2026-06-01 — **+3 protocol adapters: ACP · Web Monetization · GNAP (19 → 22)**
 
 > **Headline**: three new protocol adapters extend the abstraction layer to the

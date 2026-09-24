@@ -79,7 +79,7 @@ pnpm l2:verify         # Stellar + Aptos + Sui funded on-chain via public faucet
 
 ---
 
-## 💳 Wallet coverage (61 connectors)
+## 💳 Wallet coverage (62 connectors)
 
 > 8 are **L2-confirmed** ✅ — verified against a real chain or exchange (not just signature-real). The rest are L1 conformance-green (real in-process keypair + real signature; broadcast pluggable). Every connector passes the **25-test conformance suite**.
 
@@ -89,7 +89,7 @@ pnpm l2:verify         # Stellar + Aptos + Sui funded on-chain via public faucet
 
 **CEX (OAP-CEX)** — `binance` · `okx` ✅ · `bitget` · `bybit` · `hashkey`
 
-**Non-EVM chains** — `solana` · `aptos` ✅ · `sui` ✅ · `movement` · `near` · `near-mainnet` · `cosmos` · `celestia` · `initia` · `injective` · `sei` · `stellar` ✅ · `hedera` · `tron` · `tron-mainnet` · `ton` · `ton-mainnet` · `polkadot` · `cardano` · `flow` · `tezos` · `ripple` · `aleo` · `starknet` · `fuel` · `stacks` · `algorand` · `hashkey` (`hashkey-chain` ✅)
+**Non-EVM chains** — `solana` · `aptos` ✅ · `sui` ✅ · `movement` · `near` · `near-mainnet` · `cosmos` · `celestia` · `initia` · `injective` · `sei` · `stellar` ✅ · `hedera` · `tron` · `tron-mainnet` · `ton` · `ton-mainnet` · `polkadot` · `cardano` · `flow` · `tezos` · `ripple` · `aleo` · `starknet` · `fuel` · `stacks` · `algorand` · `nano` · `hashkey` (`hashkey-chain` ✅)
 
 **Bitcoin & UTXO** — `bitcoin` · `litecoin` · `dogecoin` · `monero` · `kaspa`
 
