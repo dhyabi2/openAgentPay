@@ -469,6 +469,40 @@ describe("createNanoRpcSubmit()", () => {
     await expect(signOnce({}, makeConnector(signer))).rejects.toThrow(/HTTP 502/);
   });
 
+  it("names workProvider when the node refuses work_generate, and broadcasts nothing", async () => {
+    const node = fundedNode(parseXnoToRaw("5"), {});
+    (node as Record<string, unknown>)["work_generate"] = {
+      error: "Action work_generate not allowed",
+    };
+    const stub = rpcStub(node);
+    const signer = new RealNanoSigner({
+      seed: SEED,
+      submit: createNanoRpcSubmit({
+        rpcUrl: "https://node.example/rpc",
+        fetchImpl: stub.fetchImpl,
+      }),
+    });
+    await expect(signOnce({}, makeConnector(signer))).rejects.toThrow(
+      /did not generate work \(Nano RPC work_generate failed: Action work_generate not allowed\).*workProvider/
+    );
+    expect(stub.calls.map((c) => c["action"])).toEqual(["account_info", "work_generate"]);
+  });
+
+  it("refuses a work_generate answer without 16-hex work instead of publishing it", async () => {
+    const node = fundedNode(parseXnoToRaw("5"));
+    (node as Record<string, unknown>)["work_generate"] = {};
+    const stub = rpcStub(node);
+    const signer = new RealNanoSigner({
+      seed: SEED,
+      submit: createNanoRpcSubmit({
+        rpcUrl: "https://node.example/rpc",
+        fetchImpl: stub.fetchImpl,
+      }),
+    });
+    await expect(signOnce({}, makeConnector(signer))).rejects.toThrow(/16 hex characters/);
+    expect(stub.calls.map((c) => c["action"])).not.toContain("process");
+  });
+
   it("uses an injected work provider instead of work_generate", async () => {
     const stub = rpcStub(fundedNode(parseXnoToRaw("5")));
     const workProvider = vi.fn(async () => "feedfacefeedface");

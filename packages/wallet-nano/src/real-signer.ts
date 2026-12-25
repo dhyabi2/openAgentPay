@@ -275,6 +275,23 @@ export function createNanoRpcSubmit(cfg: NanoRpcSubmitConfig): NanoSubmitHook {
     return body;
   }
 
+  // Public nodes commonly refuse `work_generate` (not allowed, a dead upstream
+  // work peer, or a paywall), so a refusal names the setting that fixes it.
+  async function nodeWork(hash: string): Promise<string> {
+    let body: Record<string, unknown>;
+    try {
+      body = await rpc({ action: "work_generate", hash });
+    } catch (err) {
+      throw new Error(
+        `Nano proof-of-work: ${cfg.rpcUrl} did not generate work ` +
+          `(${err instanceof Error ? err.message : String(err)}). Most public ` +
+          "nodes disable work_generate; point rpcUrl at a node with work " +
+          "generation enabled or pass workProvider (a work server or DPoW)."
+      );
+    }
+    return body["work"] as string;
+  }
+
   return async (ctx) => {
     const info = await rpc({
       action: "account_info",
@@ -312,7 +329,12 @@ export function createNanoRpcSubmit(cfg: NanoRpcSubmitConfig): NanoSubmitHook {
     const workHash = previous === ZERO_HASH ? ctx.publicKeyHex : previous;
     const work = cfg.workProvider
       ? await cfg.workProvider(workHash)
-      : String((await rpc({ action: "work_generate", hash: workHash }))["work"]);
+      : await nodeWork(workHash);
+    if (typeof work !== "string" || !/^[0-9a-fA-F]{16}$/.test(work)) {
+      throw new Error(
+        `Nano proof-of-work must be 16 hex characters, got ${JSON.stringify(work)}`
+      );
+    }
 
     const processed = await rpc({
       action: "process",
