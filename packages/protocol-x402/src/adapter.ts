@@ -385,8 +385,8 @@ function caip2(network: string): string | undefined {
     "hashkey-chain-testnet": "eip155:133",
     // Non-EVM — already CAIP-2 shaped, kept verbatim.
     "nano:mainnet": "nano:mainnet",
-    "nano:beta": "nano:beta",
-    "nano:test": "nano:test",
+    "nano:betanet": "nano:betanet",
+    "nano:testnet": "nano:testnet",
   };
   return map[network];
 }

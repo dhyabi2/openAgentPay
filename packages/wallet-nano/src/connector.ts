@@ -63,11 +63,28 @@ export const XNO_ASSET: Asset = { symbol: "XNO", decimals: XNO_DECIMALS };
 
 const SUPPORTED_ASSETS: readonly Asset[] = [XNO_ASSET];
 
-export type NanoNetwork = "mainnet" | "beta" | "test";
+export type NanoNetwork = "mainnet" | "betanet" | "testnet";
 
-/** x402 network id per Nano network. */
+/**
+ * x402 (CAIP-2) network id per Nano network: `nano:mainnet`, `nano:betanet`,
+ * `nano:testnet`, as in the x402 `exact` scheme on Nano. Anything else throws:
+ * a Nano block carries no network id, so an unknown network must never fall
+ * back to mainnet.
+ */
+const X402_NETWORK_IDS: Readonly<Record<NanoNetwork, string>> = {
+  mainnet: "nano:mainnet",
+  betanet: "nano:betanet",
+  testnet: "nano:testnet",
+};
+
 export function x402NetworkFor(network: NanoNetwork): string {
-  return `nano:${network}`;
+  const id = Object.prototype.hasOwnProperty.call(X402_NETWORK_IDS, network)
+    ? X402_NETWORK_IDS[network]
+    : undefined;
+  if (id === undefined) {
+    throw new Error(`Unknown Nano network: ${String(network)}`);
+  }
+  return id;
 }
 
 // ============================================================================
@@ -140,6 +157,7 @@ export class NanoConnector implements WalletConnector {
     this.signer = cfg.signer;
     this.store = cfg.instrumentStore;
     this.network = cfg.network ?? "mainnet";
+    x402NetworkFor(this.network); // refuse an unknown network at construction
     this.now = cfg.now ?? Date.now;
   }
 
@@ -229,6 +247,15 @@ export class NanoConnector implements WalletConnector {
     if (request.asset.symbol !== "XNO") {
       throw new Error(
         `NanoConnector settles XNO only, got asset ${request.asset.symbol}`
+      );
+    }
+    // The signer's node decides which ledger the block lands on; a request
+    // priced on another network (nano:testnet while this is mainnet, or an id
+    // that is not a Nano network at all) must not be signed here.
+    const ownNetwork = x402NetworkFor(this.network);
+    if (request.asset.chain !== undefined && request.asset.chain !== ownNetwork) {
+      throw new Error(
+        `NanoConnector is configured for ${ownNetwork}, request is on ${request.asset.chain}`
       );
     }
     // Guard the unit itself: a request denominated in anything but raw would

@@ -454,12 +454,12 @@ describe("X402ProtocolAdapter — nano:mainnet (exact scheme, no token contract)
       request: req,
       signer: "nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3",
       signature: "AB".repeat(64),
-      extra: { scheme: "exact", network: "nano:beta" },
+      extra: { scheme: "exact", network: "nano:testnet" },
     });
     const payload = decodePaymentHeader(
       envelope.headers[X_PAYMENT_HEADER] as string
     );
-    expect(payload.network).toBe("nano:beta");
+    expect(payload.network).toBe("nano:testnet");
   });
 
   it("selects the Nano entry when it is the only supported pair", async () => {

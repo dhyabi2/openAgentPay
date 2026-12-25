@@ -23,6 +23,8 @@ import {
   NANO_SCHEME,
   PROTOCOL_ID,
   WALLET_PROVIDER_ID,
+  x402NetworkFor,
+  type NanoNetwork,
 } from "../src/connector.js";
 import {
   canonicalTransferDescriptor,
@@ -202,6 +204,35 @@ describe("signAuthorization()", () => {
   it("carries the x402 scheme and network for buildRetry", async () => {
     const signed = await signOnce();
     expect(signed.extra?.["scheme"]).toBe("exact");
+    expect(signed.extra?.["network"]).toBe("nano:mainnet");
+  });
+
+  it("names its network with the Nano CAIP-2 ids", () => {
+    expect(x402NetworkFor("mainnet")).toBe("nano:mainnet");
+    expect(x402NetworkFor("betanet")).toBe("nano:betanet");
+    expect(x402NetworkFor("testnet")).toBe("nano:testnet");
+    for (const bad of ["beta", "test", "live", "Mainnet", ""]) {
+      expect(() => x402NetworkFor(bad as NanoNetwork)).toThrow(/Unknown Nano network/);
+      expect(
+        () =>
+          new NanoConnector({
+            signer: new RealNanoSigner({ seed: SEED }),
+            instrumentStore: new MemoryInstrumentStore(),
+            network: bad as NanoNetwork,
+          })
+      ).toThrow(/Unknown Nano network/);
+    }
+  });
+
+  it("refuses a request priced on another network", async () => {
+    for (const chain of ["nano:testnet", "nano:live", "eip155:8453"]) {
+      await expect(
+        signOnce({ asset: { symbol: "XNO", decimals: XNO_DECIMALS, chain } })
+      ).rejects.toThrow(/configured for nano:mainnet/);
+    }
+    const signed = await signOnce({
+      asset: { symbol: "XNO", decimals: XNO_DECIMALS, chain: "nano:mainnet" },
+    });
     expect(signed.extra?.["network"]).toBe("nano:mainnet");
   });
 
