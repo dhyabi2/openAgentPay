@@ -565,8 +565,8 @@ export function buildSelfContainedBundles(): ConnectorBundle[] {
         tokenLabel: "XNO (native, feeless)",
         tokenAddress: "XNO",
         tokenDecimals: 30, // 1 XNO = 10^30 raw
-        addressExplorer: (a) => `https://nanolooker.com/account/${a}`,
-        txExplorer: (h) => `https://nanolooker.com/block/${h}`,
+        addressExplorer: (a) => `https://nanexplorer.com/nano/accounts/${a}`,
+        txExplorer: (h) => `https://nanexplorer.com/nano/blocks/${h}`,
       })
     );
   }

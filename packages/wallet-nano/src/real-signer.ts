@@ -225,7 +225,7 @@ function deferredRef(signatureHex: string): string {
 // ============================================================================
 
 export interface NanoRpcSubmitConfig {
-  /** Node RPC endpoint, e.g. https://rpc.nano.to. */
+  /** Node RPC endpoint, e.g. https://rainstorm.city/api. */
   readonly rpcUrl: string;
   /** Injected for tests; defaults to global `fetch`. */
   readonly fetchImpl?: typeof globalThis.fetch;
