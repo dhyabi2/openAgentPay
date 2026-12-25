@@ -388,7 +388,14 @@ function caip2(network: string): string | undefined {
     "nano:betanet": "nano:betanet",
     "nano:testnet": "nano:testnet",
   };
-  return map[network];
+  const id = map[network];
+  if (id !== undefined) return id;
+  // Any other `nano:*` id is kept verbatim rather than dropped: without a
+  // chain, a Nano connector cannot tell that the offer is not on its own
+  // network (a Nano block carries no network id), so it must see the id to
+  // refuse it.
+  if (network.startsWith("nano:")) return network;
+  return undefined;
 }
 
 function caipChainToNetwork(chain?: string): string | undefined {

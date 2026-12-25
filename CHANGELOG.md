@@ -32,13 +32,14 @@ for XNO, so this is a new (scheme, network) pair the existing
   the account's frontier and confirmed balance, signs its hash, generates work
   and `process`es it. Offline, the connector signs a canonical transfer
   descriptor instead, so conformance needs no node.
-- 95 tests (25 conformance + 36 connector/settlement + 34 crypto), green
+- 97 tests (25 conformance + 38 connector/settlement + 34 crypto), green
   offline and under `OPENAGENTPAY_LIVE_TESTS=true`.
 
 ### Changed — `protocol-x402`
 
 - `caip2()` now maps Nano's already-CAIP-2-shaped network ids
-  (`nano:mainnet`, `nano:betanet`, `nano:testnet`) to themselves. The EVM-only lookup
+  (`nano:mainnet`, `nano:betanet`, `nano:testnet`) to themselves, and keeps any other
+  `nano:*` id verbatim so the Nano connector can refuse it. The EVM-only lookup
   returned `undefined` for them, which dropped `asset.chain` and left
   `buildRetry` unable to name the network.
 - `DEFAULT_ASSET_REGISTRY` resolves the bare `XNO` asset at 30 decimals.

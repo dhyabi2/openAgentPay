@@ -462,6 +462,22 @@ describe("X402ProtocolAdapter — nano:mainnet (exact scheme, no token contract)
     expect(payload.network).toBe("nano:testnet");
   });
 
+  it("keeps an unknown nano:* network as asset.chain so a Nano connector can refuse it", async () => {
+    const adapter = new X402ProtocolAdapter();
+    for (const network of ["nano:live", "nano:beta", "nano:test"]) {
+      const req = await adapter.parsePaymentRequired({
+        statusCode: 402,
+        body: baseBody([{ ...nanoAccept, network }]),
+      });
+      expect(req.asset.chain).toBe(network);
+    }
+    const testnet = await adapter.parsePaymentRequired({
+      statusCode: 402,
+      body: baseBody([{ ...nanoAccept, network: "nano:testnet" }]),
+    });
+    expect(testnet.asset.chain).toBe("nano:testnet");
+  });
+
   it("selects the Nano entry when it is the only supported pair", async () => {
     const adapter = new X402ProtocolAdapter({
       preferredNetworks: ["nano:mainnet"],
